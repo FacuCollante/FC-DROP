@@ -1,0 +1,35 @@
+name: Build FC Drop
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build -A x64
+
+      - name: Build VST3
+        run: cmake --build build --config Release --target FCDrop_VST3 --parallel
+
+      - name: Build Standalone
+        run: cmake --build build --config Release --target FCDrop_Standalone --parallel
+
+      - name: Upload VST3
+        uses: actions/upload-artifact@v4
+        with:
+          name: FCDrop-VST3-Windows
+          path: build/FCDrop_artefacts/Release/VST3/
+          if-no-files-found: error
+
+      - name: Upload Standalone
+        uses: actions/upload-artifact@v4
+        with:
+          name: FCDrop-Standalone-Windows
+          path: build/FCDrop_artefacts/Release/Standalone/
+          if-no-files-found: error
